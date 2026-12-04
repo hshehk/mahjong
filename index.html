@@ -986,7 +986,7 @@ table.res { width: 100%; border-collapse: collapse; margin: 8px 0; font-variant-
             hs = {}; pl = [];
           }
         };
-        window.addEventListener('pagehide', function () { room.leave(); });
+        window.addEventListener('pagehide', function (e) { if (!e.persisted) room.leave(); });
         function hostGone() { if (closed || asHost) return; roster.clear(); notify(); }
         try { peer = asHost ? new window.Peer(hostId, { debug: 0 }) : new window.Peer({ debug: 0 }); } catch (e) { fail('連線元件啟動失敗'); return; }
         peer.on('error', function (e) {
@@ -1002,7 +1002,7 @@ table.res { width: 100%; border-collapse: collapse; margin: 8px 0; font-variant-
             timer = setInterval(function () {
               sendAll({ k: 'hb' });
               var now = Date.now();
-              conns.forEach(function (c, id) { if (now - (seen.get(id) || now) > 12000) { try { c.close(); } catch (e) {} drop(id, c); } });
+              conns.forEach(function (c, id) { if (now - (seen.get(id) || now) > 30000) { try { c.close(); } catch (e) {} drop(id, c); } });
             }, 3000);
             resolve(room);
           });
@@ -1029,7 +1029,7 @@ table.res { width: 100%; border-collapse: collapse; margin: 8px 0; font-variant-
               if (opened) return; opened = true; lastHost = Date.now();
               timer = setInterval(function () {
                 try { c.send({ k: 'hb' }); } catch (e) {}
-                if (Date.now() - lastHost > 12000) { hostGone(); }
+                if (Date.now() - lastHost > 30000) { hostGone(); }
               }, 3000);
               resolve(room);
             });
@@ -3084,7 +3084,7 @@ function MJ(cfg) {
   /* ---- 傳輸 ---- */
   function mpBroadcast(o) { o.n = ++MP.seq; return MP.room.emit('ev', o).catch(mpErr); }
   function mpSendReq(o) { return MP.room.emit('rq', o).catch(mpErr); }
-  function mpWake() { if (MP.wake) MP.wake(); if (MP.rqWake) MP.rqWake(); }
+  function mpWake() { if (MP.wake) MP.wake(); if (MP.rqWakes) Array.from(MP.rqWakes).forEach((f) => f()); }
   function mpOnEv(m) {
     if (MP.host || m.isMe || !MP.hostPeer || m.peer !== MP.hostPeer) return;
     const d = m.data; if (!d || typeof d.n !== 'number' || typeof d.t !== 'string') return;
@@ -3122,17 +3122,20 @@ function MJ(cfg) {
   function mpReq(G, type, tok, ms, valid) {
     return new Promise((res) => {
       const t0 = Date.now();
+      let done = false, iv = null;
+      const fin = (v) => { if (done) return; done = true; if (MP.rqWakes) MP.rqWakes.delete(tryIt); clearInterval(iv); res(v); };
       const tryIt = () => {
-        if (!alive(tok) || !MP.on) { MP.rqWake = null; res(null); return; }
+        if (done) return;
+        if (!alive(tok) || !MP.on) { fin(null); return; }
         for (let i = 0; i < MP.reqs.length; i++) {
           const q = MP.reqs[i];
-          if (q.G === G && q.d.t === type) { MP.reqs.splice(i, 1); if (!valid || valid(q.d.a)) { MP.rqWake = null; res(q.d.a); return; } i--; }
+          if (q.G === G && q.d.t === type) { MP.reqs.splice(i, 1); if (!valid || valid(q.d.a)) { fin(q.d.a); return; } i--; }
         }
-        if (!MP.human[G] || Date.now() - t0 > ms) { MP.rqWake = null; res(null); return; }
-        MP.rqWake = tryIt;
+        if (!MP.human[G] || Date.now() - t0 > ms) { fin(null); return; }
       };
+      (MP.rqWakes = MP.rqWakes || new Set()).add(tryIt);   // 同時可以有多位玩家在等（例如一人要吃、一人要碰）
+      iv = setInterval(tryIt, 1000);
       tryIt();
-      const iv = setInterval(() => { if (!MP.rqWake) { clearInterval(iv); return; } MP.rqWake(); }, 1000);
     });
   }
   function mpValidTurn(seat, a) {
@@ -3253,7 +3256,7 @@ function MJ(cfg) {
     const had = MP.on;
     try { MP.unsub.forEach((f) => f()); } catch (e) {}
     try { MP.room && MP.room.leave(); } catch (e) {}
-    MP.on = false; MP.room = null; MP.host = false; MP.code = ''; MP.unsub = []; MP.buf = new Map(); MP.inbox = []; MP.reqs = []; MP.wake = null; MP.rqWake = null; MP.seq = 0; MP.exp = 1; MP.hostPeer = null; MP.status = '';
+    MP.on = false; MP.room = null; MP.host = false; MP.code = ''; MP.unsub = []; MP.buf = new Map(); MP.inbox = []; MP.reqs = []; MP.wake = null; MP.rqWakes = new Set(); MP.seq = 0; MP.exp = 1; MP.hostPeer = null; MP.status = '';
     for (let L = 0; L < 4; L++) NAMES[L] = ['你', '阿龍', '小薇', '老周'][L];
     document.body.classList.remove('mp');
     $('#bRoom').textContent = '房間';
