@@ -69,7 +69,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
   box-shadow:
     inset 0 calc(var(--e) * .35) calc(var(--e) * .25) rgba(255, 255, 255, .95),
     inset 0 calc(var(--e) * -.5) calc(var(--e) * .5) rgba(160, 135, 85, .38),
-    0 var(--e) 0 #34a77c, 0 calc(var(--e) * 2) 0 #20825f, 0 calc(var(--e) * 2.7) 0 #145740,
+    0 var(--e) 0 #e3a64a, 0 calc(var(--e) * 2) 0 #c4852c, 0 calc(var(--e) * 2.7) 0 #8a5a1c,
     0 calc(var(--e) * 3.4) calc(var(--e) * 2.2) rgba(0, 0, 0, .5);
   color: var(--ink); cursor: default; -webkit-tap-highlight-color: transparent; user-select: none;
 }
@@ -89,18 +89,18 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .t.r270 svg { transform: rotate(-90deg); }
 .t.r180 svg { transform: rotate(180deg); }
 .t.back {
-  background: linear-gradient(160deg, #3bb58a 0%, #26956d 55%, #1c7a58 100%);
+  background: linear-gradient(160deg, #f0b95a 0%, #d9983a 55%, #b57626 100%);
   box-shadow:
-    inset 0 0 0 calc(var(--e) * .5) #bfe3d2,
+    inset 0 0 0 calc(var(--e) * .5) #f6dcaa,
     0 var(--e) 0 #f1e8cf, 0 calc(var(--e) * 2) 0 #d3c8a6, 0 calc(var(--e) * 2.7) 0 #a89c78,
     0 calc(var(--e) * 3.4) calc(var(--e) * 2.2) rgba(0, 0, 0, .5);
 }
 .t.back::after { inset: 14% 16%; border-radius: 12%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); background: repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 2px, transparent 2px 4px); }
 .t.back svg { display: none; }
 .t.dim { opacity: .34; }
-.t.hl { box-shadow: 0 0 0 .5cqw var(--gold), 0 0 1.6cqw .6cqw rgba(220, 179, 95, .7), 0 var(--e) 0 #34a77c, 0 calc(var(--e) * 2) 0 #20825f, 0 calc(var(--e) * 2.7) 0 #145740; }
+.t.hl { box-shadow: 0 0 0 .5cqw var(--gold), 0 0 1.6cqw .6cqw rgba(220, 179, 95, .7), 0 var(--e) 0 #e3a64a, 0 calc(var(--e) * 2) 0 #c4852c, 0 calc(var(--e) * 2.7) 0 #8a5a1c; }
 .t.new { animation: drop .36s cubic-bezier(.2, .8, .3, 1) both; }
-.t.win { box-shadow: 0 0 0 2.5px var(--vermilion), 0 var(--e) 0 #34a77c, 0 calc(var(--e) * 2) 0 #20825f, 0 calc(var(--e) * 2.7) 0 #145740; }
+.t.win { box-shadow: 0 0 0 2.5px var(--vermilion), 0 var(--e) 0 #e3a64a, 0 calc(var(--e) * 2) 0 #c4852c, 0 calc(var(--e) * 2.7) 0 #8a5a1c; }
 
 /* 電動麻將桌：黑色機身、鉻邊、LED 燈帶；牌牆自動升起，中央玻璃面板顯示圈風與骰子 */
 #board { position: relative; width: min(100%, max(300px, calc((100dvh - 400px) / .8))); margin: 0 auto; aspect-ratio: 1 / .8; container-type: inline-size; perspective: 880px; perspective-origin: 50% 120%; }
@@ -205,7 +205,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .slot.over { box-shadow: inset 0 0 0 2px var(--gold); background: rgba(220, 179, 95, .2); }
 .slot .t { width: 100%; height: 100%; aspect-ratio: auto; touch-action: none; cursor: grab; transition: transform .12s ease-out; }
 .slot .t:hover { transform: translateY(-3px); }
-.slot .t.sel { transform: translateY(-11px); box-shadow: 0 0 0 2px var(--gold), 0 var(--e) 0 #34a77c, 0 calc(var(--e) * 2) 0 #20825f, 0 calc(var(--e) * 2.7) 0 #145740, 0 calc(var(--e) * 5) 8px rgba(0, 0, 0, .5); }
+.slot .t.sel { transform: translateY(-11px); box-shadow: 0 0 0 2px var(--gold), 0 var(--e) 0 #e3a64a, 0 calc(var(--e) * 2) 0 #c4852c, 0 calc(var(--e) * 2.7) 0 #8a5a1c, 0 calc(var(--e) * 5) 8px rgba(0, 0, 0, .5); }
 .slot .t.fresh::before { content: ''; position: absolute; right: 7%; top: 5%; width: 16%; height: 12%; border-radius: 50%; background: var(--vermilion); z-index: 2; }
 .slot .t.lift { opacity: .25; }
 #hand.off .slot .t:hover { transform: none; }
@@ -235,7 +235,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .rivs .rvs { margin: 0 0 12px; }
 .rivs h3 { margin: 0 0 6px; font-size: 14px; } .rivs h3 small { font-weight: 400; color: var(--mute); }
 .rvl { display: flex; flex-wrap: wrap; gap: 8px 4px; --tw: 30px; padding-bottom: 6px; }
-.rvl .t.hlz { box-shadow: 0 0 0 2.5px var(--gold), 0 0 10px 2px rgba(220, 179, 95, .7), 0 2.5px 0 #34a77c, 0 5px 0 #20825f, 0 6.7px 0 #145740; }
+.rvl .t.hlz { box-shadow: 0 0 0 2.5px var(--gold), 0 0 10px 2px rgba(220, 179, 95, .7), 0 2.5px 0 #e3a64a, 0 5px 0 #c4852c, 0 6.7px 0 #8a5a1c; }
 .rvm { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; --tw: 22px; }
 .rvm .g { display: flex; gap: 2px; }
 
@@ -444,7 +444,7 @@ html { scroll-behavior: smooth; }
 /* ===== 效能優化（手機）===== */
 body { background-attachment: scroll !important; }
 .chip, .plate, .toast { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-.slot .t.sel { filter: none; box-shadow: 0 0 0 2px var(--gold), 0 0 12px rgba(226, 176, 74, .7), 0 var(--e) 0 #34a77c, 0 calc(var(--e) * 2) 0 #20825f, 0 calc(var(--e) * 2.7) 0 #145740; }
+.slot .t.sel { filter: none; box-shadow: 0 0 0 2px var(--gold), 0 0 12px rgba(226, 176, 74, .7), 0 var(--e) 0 #e3a64a, 0 calc(var(--e) * 2) 0 #c4852c, 0 calc(var(--e) * 2.7) 0 #8a5a1c; }
 @media (pointer: coarse), (max-width: 640px) {
   /* 桌布：去掉成本高的雜訊與細密條紋，只留漸層 */
   #felt { background:
@@ -452,15 +452,15 @@ body { background-attachment: scroll !important; }
     radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, .34) 100%),
     linear-gradient(160deg, #217a58 0%, #17604a 52%, #0f4636 100%); }
   /* 桌上大量的小牌：減少陰影層數 */
-  .seat .t, .wall .t, .rv .t, .ms .t { box-shadow: inset 0 calc(var(--e) * .3) 0 rgba(255, 255, 255, .8), 0 var(--e) 0 #2a9672, 0 calc(var(--e) * 2.2) 0 #145740; }
-  #deck .t { box-shadow: 0 var(--e) 0 #20825f; }
+  .seat .t, .wall .t, .rv .t, .ms .t { box-shadow: inset 0 calc(var(--e) * .3) 0 rgba(255, 255, 255, .8), 0 var(--e) 0 #d99a3c, 0 calc(var(--e) * 2.2) 0 #8a5a1c; }
+  #deck .t { box-shadow: 0 var(--e) 0 #c4852c; }
   .brand h1::after { animation: none; }
   .dsh { filter: none !important; }
   #felt::after { box-shadow: inset 0 0 0 .7cqw rgba(0, 0, 0, .08); }
 }
 
 /* 省電流暢模式（手機自動啟用）：減少陰影、光暈與模糊 */
-body.lite .seat .t, body.lite .wall .t, body.lite .rv .t, body.lite .ms .t { box-shadow: 0 var(--e) 0 #20825f, 0 calc(var(--e) * 2) 0 #145740; }
+body.lite .seat .t, body.lite .wall .t, body.lite .rv .t, body.lite .ms .t { box-shadow: 0 var(--e) 0 #c4852c, 0 calc(var(--e) * 2) 0 #8a5a1c; }
 body.lite .plate { box-shadow: none; }
 body.lite #felt::after { box-shadow: none; }
 body.lite .t { transition: none; }
@@ -473,12 +473,12 @@ body.lite .chip, body.lite .act { box-shadow: none; }
 /* 牌面：斜向高光（像上了漆的牙白/塑膠牌）+ 牌緣斜面 */
 .t::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2;
   background: linear-gradient(125deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .16) 22%, transparent 42%, transparent 70%, rgba(80, 60, 20, .1) 100%); }
-.t.back::before { background: linear-gradient(125deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, .08) 26%, transparent 45%, transparent 68%, rgba(0, 30, 20, .22) 100%); }
+.t.back::before { background: linear-gradient(125deg, rgba(255, 255, 255, .38) 0%, rgba(255, 255, 255, .08) 26%, transparent 45%, transparent 68%, rgba(40, 20, 0, .22) 100%); }
 /* 手牌：更厚、邊緣有玉綠漸層，立體感明顯 */
 .slot .t { --e: 4.4px; box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 0 0 1px rgba(255, 255, 255, .55),
     inset 0 calc(var(--e) * -.5) calc(var(--e) * .6) rgba(160, 135, 85, .42),
-    0 calc(var(--e) * .5) 0 #3fb487, 0 var(--e) 0 #34a77c, 0 calc(var(--e) * 1.5) 0 #2a9672, 0 calc(var(--e) * 2) 0 #20825f, 0 calc(var(--e) * 2.5) 0 #1a6d50, 0 calc(var(--e) * 3) 0 #145740,
+    0 calc(var(--e) * .5) 0 #efb95c, 0 var(--e) 0 #e3a64a, 0 calc(var(--e) * 1.5) 0 #d99a3c, 0 calc(var(--e) * 2) 0 #c4852c, 0 calc(var(--e) * 2.5) 0 #a86f22, 0 calc(var(--e) * 3) 0 #8a5a1c,
     0 calc(var(--e) * 3.6) calc(var(--e) * 3) rgba(0, 0, 0, .55); }
 .slot .t.sel, .slot .t.fresh { transform: translateY(-9px) rotateX(-6deg) scale(1.04); }
 /* 牌桌隨視線微微轉動（滑鼠 / 手機傾斜）：側面厚度與牆的立體感會跟著變 */
@@ -577,15 +577,15 @@ table.res { width: 100%; border-collapse: collapse; margin: 8px 0; font-variant-
 .seat .t.hl{box-shadow:0 0 0 .5cqw var(--gold),0 0 1.6cqw .6cqw rgba(220,179,95,.7)}
 .seat .t.win{box-shadow:0 0 0 2.5px var(--vermilion)}
 .seat .t.dim{opacity:.34}.seat .t.dim .sf{display:none}
-.sf.s{left:0;top:100%;width:100%;height:var(--d);transform-origin:50% 0;transform:rotateX(-90deg);background:linear-gradient(180deg,#f6efdc 0 26%,#3fb487 26%,#1c7a58)}
-.sf.n{left:0;bottom:100%;width:100%;height:var(--d);transform-origin:50% 100%;transform:rotateX(90deg);background:linear-gradient(0deg,#e9e0c4 0 26%,#2a9672 26%,#145a42)}
-.sf.e{top:0;left:100%;height:100%;width:var(--d);transform-origin:0 50%;transform:rotateY(90deg);background:linear-gradient(90deg,#ebe2c7 0 26%,#2a9672 26%,#145740)}
-.sf.w{top:0;right:100%;height:100%;width:var(--d);transform-origin:100% 50%;transform:rotateY(-90deg);background:linear-gradient(270deg,#ebe2c7 0 26%,#2a9672 26%,#145740)}
+.sf.s{left:0;top:100%;width:100%;height:var(--d);transform-origin:50% 0;transform:rotateX(-90deg);background:linear-gradient(180deg,#f6efdc 0 26%,#efb95c 26%,#1c7a58)}
+.sf.n{left:0;bottom:100%;width:100%;height:var(--d);transform-origin:50% 100%;transform:rotateX(90deg);background:linear-gradient(0deg,#e9e0c4 0 26%,#d99a3c 26%,#8a5a1c)}
+.sf.e{top:0;left:100%;height:100%;width:var(--d);transform-origin:0 50%;transform:rotateY(90deg);background:linear-gradient(90deg,#ebe2c7 0 26%,#d99a3c 26%,#8a5a1c)}
+.sf.w{top:0;right:100%;height:100%;width:var(--d);transform-origin:100% 50%;transform:rotateY(-90deg);background:linear-gradient(270deg,#ebe2c7 0 26%,#d99a3c 26%,#8a5a1c)}
 .sf.b{inset:0;transform:translateZ(calc(var(--d) * -1 + .6px));backface-visibility:visible;box-shadow:0 0 .9cqw .35cqw rgba(0,0,0,.6)}
-.t.back .sf.s{background:linear-gradient(180deg,#34a77c 0 68%,#e9dfc2 68%,#c9bd98)}
-.t.back .sf.n{background:linear-gradient(0deg,#cfc4a0 0 30%,#228562 30%,#15664b)}
-.t.back .sf.e{background:linear-gradient(90deg,#2a9672 0 68%,#d8cdaa 68%,#b5a982)}
-.t.back .sf.w{background:linear-gradient(270deg,#2a9672 0 68%,#d8cdaa 68%,#b5a982)}
+.t.back .sf.s{background:linear-gradient(180deg,#e3a64a 0 68%,#e9dfc2 68%,#c9bd98)}
+.t.back .sf.n{background:linear-gradient(0deg,#cfc4a0 0 30%,#cf8f35 30%,#9a6420)}
+.t.back .sf.e{background:linear-gradient(90deg,#d99a3c 0 68%,#d8cdaa 68%,#b5a982)}
+.t.back .sf.w{background:linear-gradient(270deg,#d99a3c 0 68%,#d8cdaa 68%,#b5a982)}
 /* 骰子 */
 .die.d3{display:block;background:none;box-shadow:none;padding:0;--s:3.5cqw;transform-style:preserve-3d}
 #deck .die.d3{--s:5.2cqw}
@@ -3942,22 +3942,22 @@ function MJ(cfg) {
 
 /* Back tile: jade lacquer top, ivory edge, dark jade underside. */
 .t.back {
-  background: linear-gradient(145deg, #46c99a 0%, #20a779 42%, #08734f 100%) !important;
-  box-shadow: inset 0 0 0 1px rgba(226,255,242,.78), inset 0 1px 2px rgba(255,255,255,.26), 0 1px 1px rgba(0,0,0,.2);
+  background: linear-gradient(145deg, #f3bf62 0%, #dc9c3e 42%, #a8691b 100%) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,240,205,.8), inset 0 1px 2px rgba(255,255,255,.26), 0 1px 1px rgba(0,0,0,.2);
 }
 .t.back::after {
   inset: 13% 15%;
   border-radius: 9%;
   background: repeating-linear-gradient(135deg, rgba(255,255,255,.065) 0 1px, transparent 1px 3px);
-  box-shadow: inset 0 0 0 1px rgba(231,255,245,.26), inset 0 1px 2px rgba(0,35,24,.16);
+  box-shadow: inset 0 0 0 1px rgba(255,244,215,.28), inset 0 1px 2px rgba(60,32,0,.16);
 }
 .t.back::before {
-  background: linear-gradient(125deg, rgba(255,255,255,.3), rgba(255,255,255,.04) 32%, transparent 58%, rgba(0,35,25,.16));
+  background: linear-gradient(125deg, rgba(255,255,255,.3), rgba(255,255,255,.04) 32%, transparent 58%, rgba(60,32,0,.16));
 }
-.t.back > .sf.s { background: linear-gradient(180deg,#e7dfc7 0 22%,#39b789 23%,#14734f 100%); }
-.t.back > .sf.n { background: linear-gradient(0deg,#e4dbc2 0 22%,#278f68 23%,#10573e 100%); }
-.t.back > .sf.e { background: linear-gradient(90deg,#e5dcc4 0 22%,#278f68 23%,#104f39 100%); }
-.t.back > .sf.w { background: linear-gradient(270deg,#e8dfc7 0 22%,#2d9b72 23%,#10553d 100%); }
+.t.back > .sf.s { background: linear-gradient(180deg,#e7dfc7 0 22%,#ebb355 23%,#a2691f 100%); }
+.t.back > .sf.n { background: linear-gradient(0deg,#e4dbc2 0 22%,#d9983a 23%,#8e5a1a 100%); }
+.t.back > .sf.e { background: linear-gradient(90deg,#e5dcc4 0 22%,#d9983a 23%,#8a5518 100%); }
+.t.back > .sf.w { background: linear-gradient(270deg,#e8dfc7 0 22%,#e0a041 23%,#8f5a1b 100%); }
 .t.back > .sf.b { background: linear-gradient(145deg,#176548,#0a3829); }
 
 /* Player hand is now under the same board perspective as the four seats. */
@@ -4310,7 +4310,7 @@ body.lite .hs .t>.sf.b{display:none!important}
     tileGeo.translate(0, 0, -TILE_D / 2);
     const bodyMaterials = [
       new THREE.MeshPhysicalMaterial({ color: 0xfbf6e8, roughness: 0.22, metalness: 0.0, clearcoat: 0.55, clearcoatRoughness: 0.18 }),
-      new THREE.MeshPhysicalMaterial({ color: 0x2b9a74, roughness: 0.2, metalness: 0.04, clearcoat: 0.7, clearcoatRoughness: 0.14 })
+      new THREE.MeshPhysicalMaterial({ color: 0xd99a3c, roughness: 0.2, metalness: 0.04, clearcoat: 0.7, clearcoatRoughness: 0.14 })
     ];
     const facePlaneGeo = new THREE.PlaneGeometry(TILE_W - 0.075, TILE_H - 0.075);
 
@@ -4395,11 +4395,11 @@ body.lite .hs .t>.sf.b{display:none!important}
         const svg = host.querySelector('svg'); if (!svg) continue;
         svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
         svg.querySelectorAll('*').forEach((el) => { const cs = getComputedStyle(el); el.setAttribute('style', props.map((p) => p + ':' + cs.getPropertyValue(p)).join(';')); });
-        svg.setAttribute('width', '256'); svg.setAttribute('height', '352');
+        svg.setAttribute('width', '400'); svg.setAttribute('height', '550');
         const src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
         const tex = faceMaterials[k].map; const img = new Image(); pending++;
         img.onload = () => {
-          const W = 160, H = 220, S = 1.6;
+          const W = 160, H = 220, S = 2.4;
           const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
           const ctx = c.getContext('2d'); ctx.scale(S, S); const w = W, h = H;
           const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#fffef9'); g.addColorStop(.5, '#f8f1de'); g.addColorStop(1, '#e9ddc0');
@@ -4423,17 +4423,17 @@ body.lite .hs .t>.sf.b{display:none!important}
 
     const backCanvas = document.createElement('canvas'); backCanvas.width = backCanvas.height = 192;
     const bctx = backCanvas.getContext('2d');
-    const bg = bctx.createLinearGradient(0,0,192,192); bg.addColorStop(0,'#278b68'); bg.addColorStop(.5,'#176b50'); bg.addColorStop(1,'#0d4938');
+    const bg = bctx.createLinearGradient(0,0,192,192); bg.addColorStop(0,'#e6a94d'); bg.addColorStop(.5,'#c78a2e'); bg.addColorStop(1,'#8e5a1a');
     bctx.fillStyle=bg;bctx.fillRect(0,0,192,192);
-    const bh=bctx.createRadialGradient(70,60,6,96,96,150);bh.addColorStop(0,'rgba(190,255,220,.28)');bh.addColorStop(1,'rgba(0,0,0,.18)');bctx.fillStyle=bh;bctx.fillRect(0,0,192,192);
-    bctx.strokeStyle='rgba(5,43,31,.42)';bctx.lineWidth=7;bctx.strokeRect(8,8,176,176);
+    const bh=bctx.createRadialGradient(70,60,6,96,96,150);bh.addColorStop(0,'rgba(255,236,190,.30)');bh.addColorStop(1,'rgba(0,0,0,.18)');bctx.fillStyle=bh;bctx.fillRect(0,0,192,192);
+    bctx.strokeStyle='rgba(70,40,5,.42)';bctx.lineWidth=7;bctx.strokeRect(8,8,176,176);
     bctx.strokeStyle='rgba(226,194,119,.72)';bctx.lineWidth=2.4;bctx.strokeRect(15,15,162,162);
     bctx.strokeStyle='rgba(225,244,226,.20)';bctx.lineWidth=1.2;bctx.strokeRect(21,21,150,150);
     bctx.strokeStyle='rgba(224,195,126,.24)';bctx.lineWidth=1.5;
     for(let i=-192;i<384;i+=24){bctx.beginPath();bctx.moveTo(i,0);bctx.lineTo(i+192,192);bctx.stroke();}
     bctx.strokeStyle='rgba(232,205,143,.5)';bctx.lineWidth=2;
     bctx.beginPath();bctx.moveTo(96,36);bctx.lineTo(156,96);bctx.lineTo(96,156);bctx.lineTo(36,96);bctx.closePath();bctx.stroke();
-    bctx.fillStyle='rgba(7,55,39,.24)';bctx.beginPath();bctx.arc(96,96,23,0,TAU);bctx.fill();
+    bctx.fillStyle='rgba(90,52,8,.26)';bctx.beginPath();bctx.arc(96,96,23,0,TAU);bctx.fill();
     bctx.strokeStyle='rgba(239,216,157,.40)';bctx.lineWidth=2;bctx.beginPath();bctx.arc(96,96,20,0,TAU);bctx.stroke();
     const backTex=new THREE.CanvasTexture(backCanvas);backTex.colorSpace=THREE.SRGBColorSpace;
     const backMaterial=new THREE.MeshBasicMaterial({map:backTex,side:THREE.DoubleSide,toneMapped:false});
@@ -4580,14 +4580,21 @@ body.lite .hs .t>.sf.b{display:none!important}
           const tiles=group.querySelectorAll('.t');
           tiles.forEach((node,ti)=>{
             const k=node.dataset.k==null?null:Number(node.dataset.k);
-            const along=-3.9+mi*1.5+ti*0.44;
-            const pt=sideCoord(p,along,p===0?3.75:4.95);
+            let pt;
+            if(p===0){
+              // 自己的吃碰牌放在棄牌河兩側的空位（左右輪流、滿了往上一排），不會壓到河裡的牌
+              const left=(mi%2===0), row=Math.floor(mi/2);
+              const base=left?-3.9:3.9-(tiles.length-1)*0.44;
+              pt={x:base+ti*0.44,z:3.75-row*0.7};
+            } else {
+              pt=sideCoord(p,-3.9+mi*1.5+ti*0.44,4.95);
+            }
             addFlat(out,k,pt.x,pt.z,seatYaw[p],{scale:new THREE.Vector3(0.85,0.85,0.85)});
           });
         });
         const flowers=seat.querySelectorAll('.ms .fls .t[data-k]');
         flowers.forEach((node,i)=>{
-          const pt=sideCoord(p,3.7-i*0.4,p===0?3.75:4.95);
+          const pt=p===0?{x:3.7-i*Math.min(0.4,1.75/Math.max(1,flowers.length-1)),z:2.35}:sideCoord(p,3.7-i*0.4,4.95);
           addFlat(out,Number(node.dataset.k),pt.x,pt.z,seatYaw[p],{scale:new THREE.Vector3(0.75,0.75,0.75)});
         });
       }
