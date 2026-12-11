@@ -169,6 +169,11 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #hub i.on { background: var(--gold); box-shadow: 0 0 1.6cqw var(--gold); }
 #hub i.a0 { left: 3cqw; right: 3cqw; bottom: .9cqw; height: .6cqw; } #hub i.a2 { left: 3cqw; right: 3cqw; top: .9cqw; height: .6cqw; }
 #hub i.a3 { top: 3cqw; bottom: 3cqw; left: .9cqw; width: .6cqw; } #hub i.a1 { top: 3cqw; bottom: 3cqw; right: .9cqw; width: .6cqw; }
+#hub .hc { position: absolute; inset: 3.6cqw 4.4cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#hub .sc { position: absolute; margin: 0; font: 800 max(8px, 1.7cqw)/1 var(--f-ui); color: #bfe9d8; font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#hub .sc.s0 { bottom: 1.9cqw; left: 0; right: 0; text-align: center; } #hub .sc.s2 { top: 1.9cqw; left: 0; right: 0; text-align: center; }
+#hub .sc.s3 { left: 1.7cqw; top: 50%; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); } #hub .sc.s1 { right: 1.7cqw; top: 50%; writing-mode: vertical-rl; transform: translateY(-50%); }
+#hub .sc.on { color: var(--gold); text-shadow: 0 0 1cqw var(--gold); } #hub .sc.neg { color: #ff9a8a; }
 .dice { display: flex; gap: .6cqw; margin: .4cqw 0; }
 .die { width: 3.5cqw; height: 3.5cqw; border-radius: .7cqw; background: linear-gradient(145deg, #fff, #d8d8d8); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: .45cqw; box-shadow: 0 .35cqw 0 #8d8d8d, 0 .8cqw .8cqw rgba(0, 0, 0, .5); text-shadow: none; }
 .die.roll { animation: shake .16s linear infinite; }
@@ -2152,7 +2157,10 @@ function MJ(cfg) {
     if (U.dice && U.dice.ov) h += U.dice.roll ? '<b>擲</b><span>擲骰中</span>' : '<b>' + (U.dice.f[0] + U.dice.f[1] + U.dice.f[2]) + '</b><span>點</span>';
     else if (U.dice) h += '<div class="dice">' + U.dice.f.map((n) => dieHTML(n, U.dice.roll)).join('') + '</div><span>' + (U.dice.roll ? '擲骰中' : U.dice.f[0] + U.dice.f[1] + U.dice.f[2] + ' 點') + '</span>';
     else if (U.phase === 'deal' && !U.wallShow) h += '<b>洗</b><span>洗牌中</span>';
-    else h += '<b>' + M.WIND[s.circle] + '</b><span>第 ' + (s.rotations + 1) + ' 局</span><span>剩 ' + (U.phase === 'deal' ? 144 - 16 - U.taken : live) + '</span>';
+    else {
+      const sc = [2, 3, 1, 0].map((q) => '<em class="sc s' + q + (cur === q ? ' on' : '') + (s.scores[q] < 0 ? ' neg' : '') + '">' + s.scores[q] + '</em>').join('');
+      h += sc + '<div class="hc"><b>' + M.WIND[s.circle] + '</b><span>第 ' + (s.rotations + 1) + ' 局</span><span>剩 ' + (U.phase === 'deal' ? 144 - 16 - U.taken : live) + '</span></div>';
+    }
     { const hb = $('#hub'); if (hb._h !== h) { hb.innerHTML = h; hb._h = h; } }
     const f = $('#felt');
     f.classList.toggle('mine', play && s.phase === 'turn' && s.turn === 0);
@@ -4291,6 +4299,7 @@ body.lite .hs .t>.sf.b{display:none!important}
     compassInner.rotation.x = Math.PI / 2;
     compassInner.position.set(0, 0.416, 0);
     scene.add(compassInner);
+    compass.visible = false; compassInner.visible = false;
     const centerStud = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.018, 24), mat(0xc7a967, 0.3, 0.58));
     centerStud.rotation.x = Math.PI / 2;
     centerStud.position.set(0, 0.424, 0);
@@ -4751,6 +4760,19 @@ body.lite .hs .t>.sf.b{display:none!important}
       body.mj3d-active #hub i.a2{left:50%!important;top:3px!important;margin-left:-3px!important}
       body.mj3d-active #hub i.a1{right:3px!important;top:50%!important;margin-top:-3px!important}
       body.mj3d-active #hub i.a3{left:3px!important;top:50%!important;margin-top:-3px!important}
+      /* 中央改成正方形：四邊長條亮燈（輪到誰哪一邊亮），四家分數顯示在各自那一邊 */
+      html body.mj3d-active #hub{width:104px!important;height:104px!important;border-radius:12px!important;overflow:visible!important;border:2px solid rgba(223,190,117,.85)!important;background:linear-gradient(150deg,#14352e,#06110f)!important;box-shadow:0 0 0 3px rgba(0,0,0,.28),0 5px 10px rgba(0,0,0,.5)!important}
+      html body.mj3d-active #hub i{position:absolute!important;border-radius:3px!important;background:rgba(255,255,255,.14)!important;margin:0!important;opacity:1!important}
+      html body.mj3d-active #hub i.on{background:#ffd873!important;box-shadow:0 0 12px 3px rgba(255,216,115,.95),inset 0 0 3px #fff!important}
+      html body.mj3d-active #hub i.a0{left:14px!important;right:14px!important;bottom:3px!important;top:auto!important;width:auto!important;height:6px!important}
+      html body.mj3d-active #hub i.a2{left:14px!important;right:14px!important;top:3px!important;bottom:auto!important;width:auto!important;height:6px!important}
+      html body.mj3d-active #hub i.a3{top:14px!important;bottom:14px!important;left:3px!important;right:auto!important;height:auto!important;width:6px!important;margin:0!important}
+      html body.mj3d-active #hub i.a1{top:14px!important;bottom:14px!important;right:3px!important;left:auto!important;height:auto!important;width:6px!important;margin:0!important}
+      html body.mj3d-active #hub .hc{inset:22px 26px!important}
+      html body.mj3d-active #hub .sc{font-size:11px!important;font-weight:800!important}
+      html body.mj3d-active #hub .sc.s0{bottom:11px!important}html body.mj3d-active #hub .sc.s2{top:11px!important}
+      html body.mj3d-active #hub .sc.s3{left:11px!important}html body.mj3d-active #hub .sc.s1{right:11px!important}
+      @media (orientation:portrait){html body.mj3d-active #hub{width:84px!important;height:84px!important}html body.mj3d-active #hub .hc{inset:18px 21px!important}html body.mj3d-active #hub .sc{font-size:9px!important}html body.mj3d-active #hub .sc.s0{bottom:9px!important}html body.mj3d-active #hub .sc.s2{top:9px!important}html body.mj3d-active #hub .sc.s3{left:9px!important}html body.mj3d-active #hub .sc.s1{right:9px!important}html body.mj3d-active #hub i.a0,html body.mj3d-active #hub i.a2{height:5px!important;left:11px!important;right:11px!important}html body.mj3d-active #hub i.a3,html body.mj3d-active #hub i.a1{width:5px!important;top:11px!important;bottom:11px!important}}
       /* 「點一下開啟音效」提示：縮小、約 5 秒後自動淡出，不再擋住回合訊息 */
       body.mj3d-active #snd:not([hidden]){font-size:11px!important;padding:3px 10px!important;animation:mjsnd 5.5s ease forwards}
       @keyframes mjsnd{0%,70%{opacity:1}100%{opacity:0;visibility:hidden;pointer-events:none}}
