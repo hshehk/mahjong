@@ -4574,29 +4574,46 @@ body.lite .hs .t>.sf.b{display:none!important}
           });
         });
 
-        // Exposed melds and flowers.
+        // Exposed melds and flowers (walls are flat tiles, so keep clear of z/x=±3.98 inside the wall ring).
         const groups=seat.querySelectorAll('.ms > .g');
-        groups.forEach((group,mi)=>{
-          const tiles=group.querySelectorAll('.t');
-          tiles.forEach((node,ti)=>{
-            const k=node.dataset.k==null?null:Number(node.dataset.k);
-            let pt;
-            if(p===0){
-              // 自己的吃碰牌放在棄牌河兩側的空位（左右輪流、滿了往上一排），不會壓到河裡的牌
-              const left=(mi%2===0), row=Math.floor(mi/2);
-              const base=left?-3.9:3.9-(tiles.length-1)*0.44;
-              pt={x:base+ti*0.44,z:3.75-row*0.7};
-            } else {
-              pt=sideCoord(p,-3.9+mi*1.5+ti*0.44,4.95);
-            }
-            addFlat(out,k,pt.x,pt.z,seatYaw[p],{scale:new THREE.Vector3(0.85,0.85,0.85)});
-          });
-        });
         const flowers=seat.querySelectorAll('.ms .fls .t[data-k]');
-        flowers.forEach((node,i)=>{
-          const pt=p===0?{x:3.7-i*Math.min(0.4,1.75/Math.max(1,flowers.length-1)),z:2.35}:sideCoord(p,3.7-i*0.4,4.95);
-          addFlat(out,Number(node.dataset.k),pt.x,pt.z,seatYaw[p],{scale:new THREE.Vector3(0.75,0.75,0.75)});
-        });
+        const PITCH=0.42, TW=0.39, GAP=0.1, FW=0.36;
+        if(p===0){
+          // 自己：吃碰槓放在棄牌河左右兩側的空位（牆的內側），補花放右下角
+          groups.forEach((group,mi)=>{
+            const tiles=group.querySelectorAll('.t'), n=tiles.length;
+            const left=mi<3, row=left?mi:mi-2;
+            const base=left?-3.75:3.75-(n-1)*PITCH;
+            tiles.forEach((node,ti)=>{
+              const k=node.dataset.k==null?null:Number(node.dataset.k);
+              addFlat(out,k,base+ti*PITCH,3.65-row*0.65,seatYaw[p],{scale:new THREE.Vector3(0.85,0.85,0.85)});
+            });
+          });
+          const fp=Math.min(0.4,1.8/Math.max(1,flowers.length-1));
+          flowers.forEach((node,i)=>{
+            addFlat(out,Number(node.dataset.k),3.75-i*fp,3.65,seatYaw[p],{scale:new THREE.Vector3(0.75,0.75,0.75)});
+          });
+        } else {
+          // 其他三家：牆外側一排，吃碰槓依實際牌數依序排開，補花接在最後，放不下就整排等比壓縮
+          let len=0;
+          groups.forEach((g)=>{len+=(g.querySelectorAll('.t').length-1)*PITCH+TW+GAP;});
+          len+=flowers.length?flowers.length*FW+GAP:0;
+          const f=Math.min(1,7.8/Math.max(len,0.01));
+          let cur=-3.9;
+          groups.forEach((group)=>{
+            const tiles=group.querySelectorAll('.t');
+            tiles.forEach((node,ti)=>{
+              const k=node.dataset.k==null?null:Number(node.dataset.k);
+              const pt=sideCoord(p,cur+ti*PITCH*f,4.95);
+              addFlat(out,k,pt.x,pt.z,seatYaw[p],{scale:new THREE.Vector3(0.85,0.85,0.85)});
+            });
+            cur+=((tiles.length-1)*PITCH+TW+GAP)*f;
+          });
+          flowers.forEach((node,i)=>{
+            const pt=sideCoord(p,cur+0.1+i*FW*f,4.95);
+            addFlat(out,Number(node.dataset.k),pt.x,pt.z,seatYaw[p],{scale:new THREE.Vector3(0.75,0.75,0.75)});
+          });
+        }
       }
       return out;
     }
