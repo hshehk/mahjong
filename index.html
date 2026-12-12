@@ -4536,7 +4536,7 @@ body.lite .hs .t>.sf.b{display:none!important}
     }
 
     function buildMainRecords() {
-      const out=[];
+      const out=[];let riverTotal=0;
       for(let p=0;p<4;p++){
         const seat=document.querySelector('.seat.s'+p);
         if(!seat) continue;
@@ -4580,6 +4580,8 @@ body.lite .hs .t>.sf.b{display:none!important}
             else if(p===1){x=2.1+ri*0.72;z=(ci-2.5)*0.54;}
             else{x=-2.1-ri*0.72;z=(2.5-ci)*0.54;}
             addFlat(out,k,x,z,seatYaw[p],{dim:node.classList.contains('dim'),highlight:node.classList.contains('hl'),scale:new THREE.Vector3(1.05,1.05,1.05)});
+            out[out.length-1].dc={p:p,key:animEpoch+':'+p+':'+(ri*6+ci),isNew:node.classList.contains('new')};
+            riverTotal++;
           });
         });
 
@@ -4624,6 +4626,7 @@ body.lite .hs .t>.sf.b{display:none!important}
           });
         }
       }
+      out.riverTotal=riverTotal;
       return out;
     }
 
@@ -4704,9 +4707,39 @@ body.lite .hs .t>.sf.b{display:none!important}
       renderer.render(handScene,handCamera);
     }
 
+    /* ===== 出牌動畫：牌從手上飛出、翻平、落在牌河（失敗會自動停用，不影響遊戲） ===== */
+    const ANIM_MS=430;
+    let animEpoch=0,animRaf=0,lastRiverTotal=0,animBroken=false;
+    const animActive=new Map(),animSeen=new Set();
+    const animStart=(p)=>p===0?{x:0,z:6.2}:p===2?{x:0,z:-5.45}:p===1?{x:5.45,z:0}:{x:-5.45,z:0};
+    function scheduleAnim(){ if(animRaf||animBroken)return; animRaf=requestAnimationFrame(()=>{animRaf=0;sync();}); }
+    function applyAnims(recs,riverTotal){
+      if(animBroken||window.MJ_NOANIM)return;
+      try{
+        if(riverTotal<lastRiverTotal){animEpoch++;animActive.clear();}
+        lastRiverTotal=riverTotal;
+        const now=performance.now();let active=false;
+        for(const r of recs){
+          const d=r.dc; if(!d)continue;
+          if(d.isNew&&!animSeen.has(d.key)){animSeen.add(d.key);animActive.set(d.key,now);}
+          const t0=animActive.get(d.key); if(t0===undefined)continue;
+          const u=Math.min(1,(now-t0)/ANIM_MS);
+          if(u>=1){animActive.delete(d.key);continue;}
+          active=true;
+          const e=1-Math.pow(1-u,3),s=animStart(d.p),tx=r.x,tz=r.z;
+          r.x=s.x+(tx-s.x)*e; r.z=s.z+(tz-s.z)*e;
+          r.y=r.y+Math.sin(Math.PI*u)*1.0*(1-u*0.3);
+          const q0=new THREE.Quaternion().setFromAxisAngle(vecY,seatYaw[d.p]);
+          r.quat=q0.slerp(r.quat,e);
+        }
+        if(active)scheduleAnim();
+      }catch(err){animBroken=true;console.warn('[MJ3D] anim disabled',err);}
+    }
+
     function sync(){
       try{
-        flushBatch(mainBatch,buildMainRecords());
+        const mainRecs=buildMainRecords();applyAnims(mainRecs,mainRecs.riverTotal||0);
+        flushBatch(mainBatch,mainRecs);
         flushBatch(handBatch,buildHandRecords(),true);
         invalidate();
       }catch(err){console.warn('[MJ3D] render sync failed',err);}
@@ -4772,6 +4805,15 @@ body.lite .hs .t>.sf.b{display:none!important}
       html body.mj3d-active #hub .sc{font-size:11px!important;font-weight:800!important}
       html body.mj3d-active #hub .sc.s0{bottom:11px!important}html body.mj3d-active #hub .sc.s2{top:11px!important}
       html body.mj3d-active #hub .sc.s3{left:11px!important}html body.mj3d-active #hub .sc.s1{right:11px!important}
+      /* 橫放時：下面兩個頭像框縮小並移到桌子外側的空白處，不再擋住吃碰牌和補花（分數改看中間方盤） */
+      @media (orientation:landscape){
+        html body.mj3d-active .seat .plate{width:58px!important;height:76px!important;padding:4px 3px!important;gap:4px!important;justify-content:flex-start!important;border-radius:11px!important}
+        html body.mj3d-active .seat .plate .av{width:34px!important;height:34px!important;flex:0 0 34px!important}
+        html body.mj3d-active .seat .plate .sc{display:none!important}
+        html body.mj3d-active .seat .plate .tr{font-size:9px!important}
+        html body.mj3d-active .s0 .plate{left:-64px!important;bottom:6px!important}
+        html body.mj3d-active .s1 .plate{right:-64px!important;bottom:6px!important}
+      }
       @media (orientation:portrait){html body.mj3d-active #hub{width:84px!important;height:84px!important}html body.mj3d-active #hub .hc{inset:18px 21px!important}html body.mj3d-active #hub .sc{font-size:9px!important}html body.mj3d-active #hub .sc.s0{bottom:9px!important}html body.mj3d-active #hub .sc.s2{top:9px!important}html body.mj3d-active #hub .sc.s3{left:9px!important}html body.mj3d-active #hub .sc.s1{right:9px!important}html body.mj3d-active #hub i.a0,html body.mj3d-active #hub i.a2{height:5px!important;left:11px!important;right:11px!important}html body.mj3d-active #hub i.a3,html body.mj3d-active #hub i.a1{width:5px!important;top:11px!important;bottom:11px!important}}
       /* 「點一下開啟音效」提示：縮小、約 5 秒後自動淡出，不再擋住回合訊息 */
       body.mj3d-active #snd:not([hidden]){font-size:11px!important;padding:3px 10px!important;animation:mjsnd 5.5s ease forwards}
