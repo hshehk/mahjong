@@ -3743,6 +3743,7 @@ function MJ(cfg) {
     SND.sync(); SND.music();
     document.body.dataset.theme = S.theme;
     document.body.classList.toggle('lite', S.quality === 'low' || (S.quality === 'auto' && matchMedia('(pointer: coarse)').matches));
+    document.body.dataset.quality = S.quality;
     $('#felt').style.setProperty('--tilt', { std: '44deg', high: '54deg', low: '30deg' }[S.view] || '44deg');
     document.body.classList.toggle('bigface', S.bigface === 'on');
     if (window.MJ3D) { window.MJ3D.setQuality(); window.MJ3D.setTheme(); }
@@ -4278,6 +4279,7 @@ body.lite .hs .t>.sf.b{display:none!important}
     fctx.globalAlpha = 1;
     const feltTex = new THREE.CanvasTexture(feltCanvas);
     feltTex.colorSpace = THREE.SRGBColorSpace;
+    feltTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     feltTex.wrapS = feltTex.wrapT = THREE.ClampToEdgeWrapping;
     // ExtrudeGeometry cap UVs are in world units (table is 11.4 wide), so the old RepeatWrapping tiled the
     // 768px gradient every 1 unit and produced the checkerboard. Map the whole table to one texture instead.
@@ -4410,7 +4412,7 @@ body.lite .hs .t>.sf.b{display:none!important}
         const col=flowCols[k-34]; ctx.strokeStyle=col;ctx.lineWidth=7;ctx.beginPath();ctx.arc(80,112,56,0,TAU);ctx.stroke();
         ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 78px "Noto Serif TC",serif';ctx.fillStyle=col;ctx.fillText(FLOWER[k-34],80,116);
       }
-      const texture = new THREE.CanvasTexture(c); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      const texture = new THREE.CanvasTexture(c); texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
       return texture;
     }
     const faceMaterials = Array.from({length:42}, (_, k) => new THREE.MeshBasicMaterial({ map: faceTexture(k), side: THREE.DoubleSide, toneMapped: false }));
@@ -4442,7 +4444,7 @@ body.lite .hs .t>.sf.b{display:none!important}
           ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 3; roundedCanvasRect(ctx, 3, 3, w - 6, h - 6, 12); ctx.stroke();
           ctx.strokeStyle = 'rgba(120,92,48,.35)'; ctx.lineWidth = 2; roundedCanvasRect(ctx, 1, 1, w - 2, h - 2, 14); ctx.stroke();
           const nt = new THREE.CanvasTexture(c); nt.colorSpace = tex.colorSpace; nt.flipY = tex.flipY;
-          nt.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+          nt.anisotropy = renderer.capabilities.getMaxAnisotropy();
           faceMaterials[k].map = nt; faceMaterials[k].needsUpdate = true; tex.dispose();
           if (--pending === 0 && window.MJ3D) window.MJ3D.sync();
         };
@@ -4467,7 +4469,7 @@ body.lite .hs .t>.sf.b{display:none!important}
     bctx.beginPath();bctx.moveTo(96,36);bctx.lineTo(156,96);bctx.lineTo(96,156);bctx.lineTo(36,96);bctx.closePath();bctx.stroke();
     bctx.fillStyle='rgba(90,52,8,.26)';bctx.beginPath();bctx.arc(96,96,23,0,TAU);bctx.fill();
     bctx.strokeStyle='rgba(239,216,157,.40)';bctx.lineWidth=2;bctx.beginPath();bctx.arc(96,96,20,0,TAU);bctx.stroke();
-    const backTex=new THREE.CanvasTexture(backCanvas);backTex.colorSpace=THREE.SRGBColorSpace;
+    const backTex=new THREE.CanvasTexture(backCanvas);backTex.colorSpace=THREE.SRGBColorSpace;backTex.anisotropy=renderer.capabilities.getMaxAnisotropy();
     const backMaterial=new THREE.MeshBasicMaterial({map:backTex,side:THREE.DoubleSide,toneMapped:false});
 
     function createBatch(targetScene) {
@@ -4890,8 +4892,11 @@ body.lite .hs .t>.sf.b{display:none!important}
     document.body.appendChild(css);
 
     function setQuality(){
-      const low=document.body.classList.contains('lite');
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,low?1.0:(isSmall?2.4:3)));
+      // 'lite' also covers quality=auto on touch devices; dropping to pixelRatio 1 there
+      // stretched the canvas 3x on DPR-3 phones and made the whole table look foggy.
+      // Only an explicit quality=low choice reduces resolution (to 1.5, still readable).
+      const low=document.body.dataset.quality==='low';
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,low?1.5:(isSmall?2.4:3)));
       resize();
     }
     function setTheme(){
