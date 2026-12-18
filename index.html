@@ -236,7 +236,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 #wait .arrow { opacity: .7; }
 
 .mebtns { display: flex; gap: 6px; }
-#shRiv { z-index: 30; }
+#shRiv { z-index: 210; }
 .rivs .rvs { margin: 0 0 12px; }
 .rivs h3 { margin: 0 0 6px; font-size: 14px; } .rivs h3 small { font-weight: 400; color: var(--mute); }
 .rvl { display: flex; flex-wrap: wrap; gap: 8px 4px; --tw: 30px; padding-bottom: 6px; }
@@ -245,7 +245,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .rvm .g { display: flex; gap: 2px; }
 
 .chip.on { border-color: var(--gold); color: var(--gold); }
-#shResume { z-index: 40; }
+#shResume { z-index: 220; }
 .items .it { cursor: pointer; }
 .items .it.on { outline: 1px solid var(--gold); }
 #itHelp { min-height: 20px; color: #cfe3d8; }
@@ -256,7 +256,7 @@ body[data-theme="red"] #felt { background: radial-gradient(ellipse at 50% 42%, r
 
 body.bigface .t svg { transform: scale(1.16); }
 body.bigface .t svg text { stroke: currentColor; stroke-width: .8px; paint-order: stroke; }
-#shTut { z-index: 45; }
+#shTut { z-index: 230; }
 .tut { margin: 6px 0 12px; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; line-height: 1.55; }
 .tut b { color: var(--gold); }
 #sub .coach { color: #ffe29a; }
@@ -512,9 +512,9 @@ body.lite .chip, body.lite .act { box-shadow: none; }
 body.mp #bNew { display: none; }
 
 /* 浮層 */
-.sheet { position: fixed; inset: 0; z-index: 20; background: rgba(4, 12, 22, .74); display: flex; align-items: flex-end; justify-content: center; padding: 16px max(14px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); overflow: auto; }
+.sheet { position: fixed; inset: 0; z-index: 200; background: rgba(4, 12, 22, .74); display: flex; align-items: flex-end; justify-content: center; padding: 16px max(14px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); overflow: auto; }
 .sheet > .panel { width: 100%; max-width: 540px; max-height: 100%; overflow: auto; background: #10263b; border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, .6); animation: rise .28s ease-out both; }
-#shLog { z-index: 30; }
+#shLog { z-index: 210; }
 .panel h2 { margin: 0 0 4px; font: 900 23px/1.2 var(--f-tile); color: var(--gold); }
 .panel h3 { margin: 14px 0 4px; font-size: 12px; letter-spacing: .12em; color: var(--mute); font-weight: 700; }
 .panel p, .panel li { font-size: 14px; margin: 0 0 4px; }
@@ -1703,7 +1703,20 @@ function MJ(cfg) {
   const NAMES = ['你', '阿龍', '小薇', '老周'];
   const FACES = ['你', '龍', '薇', '周'];
   const $ = (s) => document.querySelector(s);
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  /* 對話框開啟時暫停牌局（僅單機；連線模式不暫停，避免卡住其他玩家） */
+  const PAUSE = { sheets: new Set() };
+  const isPaused = () => PAUSE.sheets.size > 0 && !MP.on;
+  const rawSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sleep = async (ms) => {
+    let left = ms;
+    while (isPaused()) await rawSleep(60);
+    while (left > 0) {
+      const step = Math.min(left, 50);
+      await rawSleep(step);
+      left -= step;
+      while (isPaused()) await rawSleep(60);
+    }
+  };
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -2454,7 +2467,7 @@ function MJ(cfg) {
     if (!e) { e = document.createElement('span'); e.id = 'cd'; document.getElementById('msgRow').appendChild(e); }
     const paint = () => { e.style.display = 'inline-flex'; e.textContent = '⏱ ' + n; e.className = n <= 5 ? 'low' : ''; };
     paint();
-    CD.t = setInterval(() => { n--; if (n <= 0) { cdStop(); onEnd(); return; } paint(); }, 1000);
+    CD.t = setInterval(() => { if (isPaused()) return; n--; if (n <= 0) { cdStop(); onEnd(); return; } paint(); }, 1000);
   }
   function ask(fn) {
     return new Promise((resolve) => {
@@ -2594,14 +2607,16 @@ function MJ(cfg) {
 
   /* ---------- 洗牌、發牌 ---------- */
   async function nap(ms, tok) {
-    const end = performance.now() + ms;
-    while (performance.now() < end) {
+    let left = ms;
+    while (left > 0) {
       if (!alive(tok) || U.skip) return;
-      await sleep(Math.max(1, Math.min(40, end - performance.now())));
+      const step = Math.min(40, left);
+      await sleep(step);
+      left -= step;
     }
   }
   let _tm = [];
-  const later = (fn, ms) => { _tm.push(setTimeout(fn, ms)); };
+  const later = (fn, ms) => { const tick = () => { if (isPaused()) { _tm.push(setTimeout(tick, 100)); return; } fn(); }; _tm.push(setTimeout(tick, ms)); };
   const clearLater = () => { _tm.forEach(clearTimeout); _tm = []; };
   /* 桌面微震（用 #board 的位移，不影響遊戲狀態） */
   const isLite = () => document.body.classList.contains('lite');
@@ -2631,7 +2646,7 @@ function MJ(cfg) {
       { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.93) rotate(' + rot + 'deg)', opacity: 1, ...bs(flat), offset: 0.9 },
       { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1) rotate(' + rot + 'deg)', opacity: 0.95, ...bs(flat), offset: 1 },
     ], { duration: dur, delay: delay || 0, easing: 'cubic-bezier(.35,.55,.4,1)', fill: 'both' });
-    later(() => e.remove(), dur + (delay || 0) + 60);
+    setTimeout(() => e.remove(), dur + (delay || 0) + 60);
   }
   async function drawAnim(seat, tok) {
     if (!canAnim()) return;
@@ -3678,13 +3693,14 @@ function MJ(cfg) {
     U.log.forEach((e) => { if (e.r !== last) { rows.push('<div class="sep">第 ' + e.r + ' 手</div>'); last = e.r; } rows.push('<div>' + e.text + '</div>'); });
     const list = $('#logList');
     list.innerHTML = rows.join('') || '<div>還沒有紀錄</div>';
-    $('#shLog').hidden = false;
+    openSheet('#shLog');
     list.scrollTop = list.scrollHeight;
   }
-  const closeSheets = () => { ['#shRules', '#shSet', '#shLog', '#shRiv', '#shTut'].forEach((x) => { $(x).hidden = true; }); };
-  $('#bRules').addEventListener('click', () => { fillTai(); $('#shRules').hidden = false; });
+  const openSheet = (sel) => { PAUSE.sheets.add(sel); $(sel).hidden = false; };
+  const closeSheets = () => { ['#shRules', '#shSet', '#shLog', '#shRiv', '#shTut'].forEach((x) => { $(x).hidden = true; }); PAUSE.sheets.clear(); };
+  $('#bRules').addEventListener('click', () => { fillTai(); openSheet('#shRules'); });
   $('#bRulesClose').addEventListener('click', closeSheets);
-  $('#bSet').addEventListener('click', () => { syncSettings(); $('#shSet').hidden = false; });
+  $('#bSet').addEventListener('click', () => { syncSettings(); openSheet('#shSet'); });
   $('#bSetClose').addEventListener('click', closeSheets);
   $('#bLog').addEventListener('click', openLog);
   function openRiv() {
@@ -3700,7 +3716,7 @@ function MJ(cfg) {
       h += '</div>';
     }
     $('#rivList').innerHTML = h;
-    $('#shRiv').hidden = false;
+    openSheet('#shRiv');
   }
   $('#bRiv').addEventListener('click', openRiv);
   $('#felt').addEventListener('click', () => { if (U.phase === 'play') openRiv(); });
@@ -3755,13 +3771,13 @@ function MJ(cfg) {
     b.textContent = '重開'; armed = 0; newMatch();
   });
 
-  $('#bTutOk').addEventListener('click', () => { store.set('mj.tut', '1'); $('#shTut').hidden = true; });
-  $('#bTutAgain').addEventListener('click', () => { closeSheets(); $('#shTut').hidden = false; });
+  $('#bTutOk').addEventListener('click', () => { store.set('mj.tut', '1'); closeSheets(); });
+  $('#bTutAgain').addEventListener('click', () => { closeSheets(); openSheet('#shTut'); });
   syncSndBtn();
   let soloStarted = false;
   const startSolo = () => {
     soloStarted = true;
-    if (!store.get('mj.tut')) $('#shTut').hidden = false;
+    if (!store.get('mj.tut')) openSheet('#shTut');
     const sv = loadSave();
     if (sv) {
       const sc = sv.s.scores[0];
