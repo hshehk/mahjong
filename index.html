@@ -2795,7 +2795,7 @@ function MJ(cfg) {
     // 中央洗牌區：機械震動 + 後段開口
     const hk = [], HK = Math.round(D / STEP);
     for (let k = 0; k <= HK; k++) { const e = sim.envAt(k / HK) * 0.9; hk.push({ transform: 'translate(' + ((Math.random() - 0.5) * 2 * e).toFixed(2) + 'px,' + ((Math.random() - 0.5) * 2 * e).toFixed(2) + 'px)', offset: k / HK }); }
-    hub.animate(hk, { duration: D, easing: 'linear' });
+    hub.animate(hk, { duration: D, easing: 'linear', composite: 'add' });
     ['l', 'r'].forEach((side) => {
       const lid = document.createElement('div'); lid.className = 'lid ' + side; hub.appendChild(lid);
       const dx = side === 'l' ? '-102%' : '102%', o = D * 0.58, c = D - 100, T = D + 500;
@@ -4708,6 +4708,16 @@ body.lite .hs .t>.sf.b{display:none!important}
       camera.position.set(0,dist*elevation,dist*Math.sqrt(1-elevation*elevation));
       camera.lookAt(0,0.24,0);
       camera.updateProjectionMatrix();
+      // Pin the centre score hub to the projected table centre and squash it by
+      // sin(camera elevation) so it lies flat on the felt like the discards,
+      // instead of floating as a tilted DOM card above the table.
+      const hubEl=document.getElementById('hub');
+      if(hubEl){
+        const v=new THREE.Vector3(0,0.415,0).project(camera);
+        hubEl.style.setProperty('left',((v.x*0.5+0.5)*w).toFixed(1)+'px','important');
+        hubEl.style.setProperty('top',((-v.y*0.5+0.5)*h).toFixed(1)+'px','important');
+        hubEl.style.setProperty('transform','translate(-50%,-50%) scaleY('+elevation+')','important');
+      }
       handCamera.left=0;handCamera.right=appWidth;handCamera.top=appHeight;handCamera.bottom=0;handCamera.near=0.1;handCamera.far=100;
       handCamera.position.set(0,0,50);handCamera.lookAt(0,0,0);handCamera.updateProjectionMatrix();
       invalidate();
@@ -4809,7 +4819,7 @@ body.lite .hs .t>.sf.b{display:none!important}
       @media (orientation:landscape){body.mj3d-active #wait{width:min(30vw,150px)!important;max-width:150px!important;font-size:11px!important;max-height:52dvh!important;overflow-y:auto!important;overflow-x:hidden!important}}
       @media (orientation:landscape){body.mj3d-active #sub{left:var(--pl,10px)!important;right:auto!important;top:110px!important;bottom:auto!important;transform:none!important;width:min(24vw,98px)!important;max-width:98px!important;white-space:normal!important;font-size:10px!important;text-align:left!important;border-radius:10px!important}}
       /* 中央風向牌：輪到誰的指示條改成細邊，不再压到文字 */
-      body.mj3d-active #hub{width:70px!important;height:70px!important;padding:0!important;border-radius:50%!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;transform:translate(-50%,-50%) perspective(300px) rotateX(38deg)!important;transform-origin:50% 50%!important;border:2px solid rgba(223,190,117,.75)!important;background:radial-gradient(circle at 50% 42%,rgba(20,38,34,.97),rgba(4,12,11,.97))!important;box-shadow:0 0 0 3px rgba(0,0,0,.25),0 4px 8px rgba(0,0,0,.45)!important}
+      body.mj3d-active #hub{width:70px!important;height:70px!important;padding:0!important;border-radius:50%!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;transform:translate(-50%,-50%)!important;transform-origin:50% 50%!important;border:2px solid rgba(223,190,117,.75)!important;background:radial-gradient(circle at 50% 42%,rgba(20,38,34,.97),rgba(4,12,11,.97))!important;box-shadow:0 0 0 3px rgba(0,0,0,.25),0 4px 8px rgba(0,0,0,.45)!important}
       body.mj3d-active #hub b{font-size:22px!important;line-height:1!important;margin:0!important}
       body.mj3d-active #hub span{font-size:9px!important;line-height:1.2!important;margin:0!important}
       body.mj3d-active #hub .lid{display:none!important}
@@ -4819,7 +4829,7 @@ body.lite .hs .t>.sf.b{display:none!important}
       body.mj3d-active #hub i.a1{right:3px!important;top:50%!important;margin-top:-3px!important}
       body.mj3d-active #hub i.a3{left:3px!important;top:50%!important;margin-top:-3px!important}
       /* 中央改成正方形：四邊長條亮燈（輪到誰哪一邊亮），四家分數顯示在各自那一邊 */
-      html body.mj3d-active #hub{width:104px!important;height:104px!important;border-radius:12px!important;overflow:visible!important;border:2px solid rgba(223,190,117,.85)!important;background:linear-gradient(150deg,#14352e,#06110f)!important;box-shadow:0 0 0 3px rgba(0,0,0,.28),0 5px 10px rgba(0,0,0,.5)!important}
+      html body.mj3d-active #hub{width:104px!important;height:104px!important;border-radius:12px!important;overflow:visible!important;border:2px solid rgba(223,190,117,.85)!important;background:linear-gradient(150deg,#14352e,#06110f)!important;box-shadow:0 0 0 3px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(0,0,0,.45)!important}
       html body.mj3d-active #hub i{position:absolute!important;border-radius:3px!important;background:rgba(255,255,255,.14)!important;margin:0!important;opacity:1!important}
       html body.mj3d-active #hub i.on{background:#ffd873!important;box-shadow:0 0 12px 3px rgba(255,216,115,.95),inset 0 0 3px #fff!important}
       html body.mj3d-active #hub i.a0{left:14px!important;right:14px!important;bottom:3px!important;top:auto!important;width:auto!important;height:6px!important}
